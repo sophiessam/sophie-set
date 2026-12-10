@@ -262,6 +262,7 @@ button,input,select,textarea{font-family:inherit}
     <label id="dpL">입금자명 <small>이름과 다르면 적어 주세요</small><input type="text" id="dp"></label>
     <label id="rcL">현금영수증 <small>필요하면 휴대폰 번호 또는 사업자 번호</small><input type="text" id="rc"></label>
     <p class="err" id="er" role="alert"></p>
+    <p class="dnote" style="font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.55">주문 확인을 위해 작성 중인 이름·이메일·연락처·담은 원서가 임시로 저장될 수 있어요. 주문을 마치면 바로, 마치지 않아도 14일 뒤 자동으로 지워져요.</p>
     <a class="btn" id="sendBtn" href="#" target="_blank" rel="noopener" style="width:100%">주문하기</a>
   </form>
   <div class="done" id="done">
@@ -451,9 +452,24 @@ $('sendBtn').addEventListener('click', e => {
   if (err) { e.preventDefault(); $('er').textContent = err; return; }
   $('er').textContent = '';
   if (!linkOK) { e.preventDefault(); fillDone(o, false); return; }
+  draftOff = true;
   fillDone(o, true);
 });
 $('f').addEventListener('submit', e => e.preventDefault());
+// 작성 중인 주문서 임시 저장: 이메일을 적은 뒤, 내용이 바뀔 때만 보내요. 주문하기를 누르면 멈춰요. (주문 접수에서 14일 뒤 자동 삭제)
+let lastDraft = '', draftOff = false;
+const saveDraft = () => {
+  if (draftOff || !linkOK) return;
+  const o = orderData();
+  if (!/^\S+@\S+\.\S+$/.test(o.em) || o.body.hp) return;
+  const d = b64(JSON.stringify({items: o.body.items, nm: o.nm, em: o.em, ph: o.ph, pm: o.body.pm, src: o.body.src}));
+  if (d === lastDraft) return;
+  lastDraft = d;
+  try { fetch(ORDER_URL + '?draft=' + d, {mode: 'no-cors', keepalive: true}).catch(() => {}); } catch (err) {}
+};
+$('f').addEventListener('focusout', () => setTimeout(saveDraft, 50));
+document.addEventListener('change', e => { if (lastDraft && !e.target.closest('#f')) setTimeout(saveDraft, 50); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraft(); });
 $('noWin').addEventListener('click', () => { $('dh').textContent = '주문서를 메일로 보내 주세요'; $('okMsg').style.display = 'none'; $('manual').style.display = ''; });
 $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('msg').textContent); $('copy').textContent = '복사했어요'; } catch (_) { $('copy').textContent = '위 내용을 길게 눌러 복사해 주세요'; } });
 $('pm').addEventListener('change', () => { const pp = $('pm').value === 'pp'; $('dpL').style.display = $('rcL').style.display = pp ? 'none' : ''; });
