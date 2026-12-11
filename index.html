@@ -179,8 +179,8 @@ button,input,select,textarea{font-family:inherit}
 .stdnote .sh2{font-family:'Jua',sans-serif;font-size:14px;line-height:1.25;margin-bottom:4px}.stdnote .sh2 em{font-style:normal;color:var(--pk)}
 .stdnote .stair{display:flex;align-items:flex-end;gap:7px;height:32px}
 .stdnote .stair div{flex:1;border-radius:9px 9px 5px 5px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
-.stdnote .stair div:nth-child(1){height:52%;background:var(--pkbg)}.stdnote .stair div:nth-child(2){height:74%;background:color-mix(in srgb,var(--pk) 30%,var(--card))}.stdnote .stair div:nth-child(3){height:100%;background:var(--pk)}
-.stdnote .stair b{font-family:'Jua',sans-serif;font-weight:400;font-size:13px;line-height:1;color:var(--pk)}.stdnote .stair div:nth-child(3) b{color:#fff}
+.stdnote .stair div:nth-child(1){height:46%;background:var(--pkbg)}.stdnote .stair div:nth-child(2){height:64%;background:color-mix(in srgb,var(--pk) 22%,var(--card))}.stdnote .stair div:nth-child(3){height:82%;background:color-mix(in srgb,var(--pk) 40%,var(--card))}.stdnote .stair div:nth-child(4){height:100%;background:var(--pk)}
+.stdnote .stair b{font-family:'Jua',sans-serif;font-weight:400;font-size:13px;line-height:1;color:var(--pk)}.stdnote .stair div:nth-child(4) b{color:#fff}
 .stdnote .slbl{display:flex;gap:7px;margin-top:1px}.stdnote .slbl span{flex:1;text-align:center;font-size:10.5px;color:var(--sub)}
 .ended .stdnote{display:block}
 .ended .hero{padding-top:0;margin-top:-10px}.ended .hero h1{margin-top:26px}
@@ -207,7 +207,7 @@ button,input,select,textarea{font-family:inherit}
     <div class="off"><b>80</b><span>%<br>OFF</span></div>
     <div class="dd"><b id="dday"></b><span>마감까지</span></div>
   </div>
-  <div class="stdnote" aria-label="상시 할인: 1–2권 정가 15%, 3–6권 18%, 7권 전체 20%"><div class="sh2">담을수록 <em>할인이 커져요</em></div><div class="stair"><div><b>15%</b></div><div><b>18%</b></div><div><b>20%</b></div></div><div class="slbl"><span>1–2권</span><span>3–6권</span><span>7권 전체</span></div></div>
+  <div class="stdnote" aria-label="상시 할인: 1권 정가 10%, 2–3권 15%, 4–6권 18%, 7권 전체 20%"><div class="sh2">담을수록 <em>할인이 커져요</em></div><div class="stair"><div><b>10%</b></div><div><b>15%</b></div><div><b>18%</b></div><div><b>20%</b></div></div><div class="slbl"><span>1권</span><span>2–3권</span><span>4–6권</span><span>7권 전체</span></div></div>
   <h1>혼자서도 끝까지,<br><em>원서 완독 세트</em></h1>
   <p class="lead">35/40일이면 혼자서도 원서 한 권 완독.<br>완독까지 멱살캐리 하는 PDF 5종!<br>원서 앞에 드는 염려는 다 내려놓고 읽기만 하세요.</p>
   <div class="shelf" id="shelfBox"><p class="shint">👇 책을 눌러 보세요!</p><div class="books" id="shelf"></div><div class="plank"></div></div>
@@ -321,9 +321,9 @@ const USD = {15900: 14, 18500: 16, 79000: 64, 89000: 72};
 const AFTER_LIST = {};
 const SALE_END = new Date('2026-12-09T07:00:00+09:00');
 let saleOn = Date.now() < SALE_END;
-// 상시 할인(12/10 변경): 1–2권 정가 15% · 3–6권 18% · 7권 20%. PayPal은 원화 ÷ 1,310 × 1.045 + $0.5 올림
+// 상시 할인(12/11 변경): 1권 정가 10% · 2–3권 15% · 4–6권 18% · 7권 20%. PayPal은 원화 ÷ 1,310 × 1.045 + $0.5 올림
 const usd = c => { if (!saleOn) return Math.ceil(c.total * 1.045 / 1310 + 0.5); const s = c.items.reduce((a, b) => a + USD[b.price], 0); return c.bundle ? Math.round(s * 0.9) : s; };
-const tierPct = n => n >= 7 ? 20 : n >= 3 ? 18 : 15;
+const tierPct = n => n >= 7 ? 20 : n >= 4 ? 18 : n >= 2 ? 15 : 10;
 // 주문 요약: 정가 합계 → N권 N% 할인 −할인액 (원서별 가격은 정가로 보여 줘요)
 const listLine = c => { const ls = c.items.reduce((a, b) => a + b.list, 0); return `정가 합계 ${won(ls)} → ${c.items.length}권 ${tierPct(c.items.length)}% 할인 −${won(ls - c.total)}`; };
 const bLabel = n => saleOn ? '7권 일괄구매 추가 10%' : `${n}권 구매 ${tierPct(n)}% 할인(정가 기준)`;
@@ -368,8 +368,8 @@ const drawGrid = () => document.getElementById('grid').innerHTML = BOOKS.map(b =
 <img src="${b.img}" alt="">
 <div><h3>${esc(b.t)}</h3><div class="au">${esc(b.a)}</div><div class="bl">${esc(b.blurb).replace(/\n/g,'<br>')}</div>
 <div class="chips"><span>${b.pg}쪽</span><span>${b.d}일</span><span>단어 ${b.w.toLocaleString()}</span><span>직독직해 ${b.s.toLocaleString()}문장</span></div>
-<div class="pr"><s>${won(b.list)}</s>${saleOn ? '<i>80%</i>' : '<i class="st">15%</i>'}<b>${won(b.price)}</b></div></div></label>`).join('');
-const endSale = () => { saleOn = false; BOOKS.forEach(b => { b.list = AFTER_LIST[b.list] || b.list; b.price = Math.round(b.list * 0.85 / 100) * 100; }); document.body.classList.add('ended'); };
+<div class="pr"><s>${won(b.list)}</s>${saleOn ? '<i>80%</i>' : '<i class="st">10%</i>'}<b>${won(b.price)}</b></div></div></label>`).join('');
+const endSale = () => { saleOn = false; BOOKS.forEach(b => { b.list = AFTER_LIST[b.list] || b.list; b.price = Math.round(b.list * 0.9 / 100) * 100; }); document.body.classList.add('ended'); };
 if (!saleOn) endSale();
 if (document.body.classList.contains('paused')) document.getElementById('barBtn').textContent = '12/16 이후 구매 가능';
 drawGrid();
@@ -377,7 +377,7 @@ const calc = () => {
   const items = BOOKS.filter(b => sel.has(b.k));
   const sub = items.reduce((a, b) => a + b.price, 0);
   const bundle = items.length === BOOKS.length;
-  const tier = !saleOn && items.length >= 3;
+  const tier = !saleOn && items.length >= 2;
   const total = saleOn ? (bundle ? Math.floor(sub * 0.9 / 100) * 100 : sub) : tier ? Math.floor(items.reduce((x, b) => x + b.list, 0) * (100 - tierPct(items.length)) / 10000) * 100 : sub;
   return {items, sub, bundle, tier, total};
 };
